@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>彈射主播 - 觀眾互動</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: white;
+            overflow-x: hidden;
+        }
+        
+        .header {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header h1 {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+        
+        .status {
+            font-size: 12px;
+            opacity: 0.8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4CAF50;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .connected { color: #4CAF50; }
+        .disconnected { color: #f44336; }
+        
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        .game-preview {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4ecdc4;
+        }
+        
+        .stat-label {
+            font-size: 11px;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+        
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        
+        .action-btn {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            border: none;
+            border-radius: 15px;
+            padding: 18px 12px;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            min-height: 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .action-btn.power {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+        }
+        
+        .action-btn.multi {
+            background: linear-gradient(45deg, #9b59b6, #8e44ad);
+        }
+        
+        .action-btn.rainbow {
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+        }
+        
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .action-btn .cooldown {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            transition: width 0.1s linear;
+            border-radius: 15px;
+        }
+        
+        .action-btn .emoji {
+            font-size: 18px;
+            margin-bottom: 2px;
+        }
+        
+        .action-btn .text {
+            font-size: 11px;
+        }
+        
+        .chat-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+            backdrop-filter: blur(10px);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 250px;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+        
+        .message {
+            margin-bottom: 8px;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            font-size: 13px;
+            word-wrap: break-word;
+        }
+        
+        .message.own {
+            background: rgba(76, 175, 80, 0.3);
+            margin-left: 15px;
+        }
+        
+        .message .username {
+            font-weight: bold;
+            color: #4ecdc4;
+        }
+        
+        .message .command {
+            color: #f39c12;
+            font-weight: bold;
+        }
+        
+        .chat-input-container {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+            outline: none;
+        }
+        
+        .send-btn {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .send-btn:active {
+            transform: scale(0.9);
+        }
+        
+        .username-input {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .username-dialog {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            color: #333;
+            max-width: 320px;
+            width: 90%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .username-dialog h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .username-dialog input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 20px;
+            outline: none;
+        }
+        
+        .username-dialog input:focus {
+            border-color: #4ecdc4;
+        }
+        
+        .username-dialog button {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+        }
+        
+        .commands-help {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 15px;
+            font-size: 11px;
+        }
+        
+        .commands-help h3 {
+            margin-bottom: 8px;
+            color: #4ecdc4;
+            font-size: 13px;
+        }
+        
+        .command-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 4px;
+        }
+        
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.6);
+            transform: scale(0);
+            animation: ripple 0.6s linear;
+            pointer-events: none;
+        }
+        
+        @keyframes ripple {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+        
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            z-index: 10000;
+            font-size: 14px;
+            animation: fadeInOut 2s ease-in-out;
+        }
+        
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; }
+        }
+        
+        .share-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .share-url {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            word-break: break-all;
+            margin: 10px 0;
+        }
+        
+        .copy-btn {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 10px;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 8px;
+            }
+            
+            .stat-item {
+                padding: 10px 5px;
+            }
+            
+            .stat-number {
+                font-size: 18px;
+            }
+            
+            .stat-label {
+                font-size: 9px;
+            }
+            
+            .quick-actions {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            
+            .action-btn {
+                padding: 15px;
+                min-height: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="username-input" id="usernameInput">
+        <div class="username-dialog">
+            <h2>🎮 加入遊戲</h2>
+            <input type="text" id="usernameField" placeholder="輸入你的暱稱" maxlength="20">
+            <button onclick="setUsername()">開始互動</button>
+        </div>
+    </div>
+
+    <div class="header">
+        <h1>🎯 彈射主播互動</h1>
+        <div class="status" id="connectionStatus">
+            <div class="status-indicator"></div>
+            連接中...
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="share-section" id="shareSection" style="display: none;">
+            <h3>📤 分享給朋友</h3>
+            <div class="share-url" id="shareUrl"></div>
+            <button class="copy-btn" onclick="copyUrl()">複製連結</button>
+        </div>
+
+        <div class="game-preview">
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-number" id="totalScore">0</div>
+                    <div class="stat-label">總得分</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="myShots">0</div>
+                    <div class="stat-label">我的射擊</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="onlineUsers">1</div>
+                    <div class="stat-label">線上人數</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="totalMessages">0</div>
+                    <div class="stat-label">聊天訊息</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="commands-help">
+            <h3>💬 快速指令</h3>
+            <div class="command-list">
+                <div>🎯 普通射擊 (2秒)</div>
+                <div>💥 強力射擊 (5秒)</div>
+                <div>🔥 多重射擊 (8秒)</div>
+                <div>🌈 彩虹球 (10秒)</div>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <button class="action-btn" onclick="quickShoot('!shoot')" id="shootBtn">
+                <div class="emoji">🎯</div>
+                <div class="text">普通射擊</div>
+                <div class="cooldown" id="shootCooldown"></div>
+            </button>
+            <button class="action-btn power" onclick="quickShoot('!power')" id="powerBtn">
+                <div class="emoji">💥</div>
+                <div class="text">強力射擊</div>
+                <div class="cooldown" id="powerCooldown"></div>
+            </button>
+            <button class="action-btn multi" onclick="quickShoot('!multi')" id="multiBtn">
+                <div class="emoji">🔥</div>
+                <div class="text">多重射擊</div>
+                <div class="cooldown" id="multiCooldown"></div>
+            </button>
+            <button class="action-btn rainbow" onclick="quickShoot('!rainbow')" id="rainbowBtn">
+                <div class="emoji">🌈</div>
+                <div class="text">彩虹球</div>
+                <div class="cooldown" id="rainbowCooldown"></div>
+            </button>
+        </div>
+
+        <div class="chat-section">
+            <div class="chat-messages" id="chatMessages">
+                <div class="message">
+                    <span class="username">系統</span>: 歡迎來到彈射主播遊戲！點擊按鈕或輸入指令來互動
+                </div>
+            </div>
+            <div class="chat-input-container">
+                <input type="text" class="chat-input" id="messageInput" placeholder="輸入訊息或指令..." maxlength="100">
+                <button class="send-btn" onclick="sendMessage()">📤</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK (可選) -->
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-database-compat.js"></script>
+    
+    <script src="firebase-config.js"></script>
+    <script src="cloud-viewer.js"></script>
+</body>
+</html>

@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>觀眾互動 - 彈射主播</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: white;
+            overflow-x: hidden;
+        }
+        
+        .header {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .status {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+        
+        .connected { color: #4CAF50; }
+        .disconnected { color: #f44336; }
+        
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        .game-preview {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 15px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4ecdc4;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .action-btn {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            border: none;
+            border-radius: 15px;
+            padding: 20px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .action-btn.power {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+        }
+        
+        .action-btn.multi {
+            background: linear-gradient(45deg, #9b59b6, #8e44ad);
+        }
+        
+        .action-btn.rainbow {
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+        }
+        
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .action-btn .cooldown {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            transition: width 0.1s linear;
+        }
+        
+        .chat-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+        
+        .message {
+            margin-bottom: 8px;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .message.own {
+            background: rgba(76, 175, 80, 0.3);
+            margin-left: 20px;
+        }
+        
+        .message .username {
+            font-weight: bold;
+            color: #4ecdc4;
+        }
+        
+        .message .command {
+            color: #f39c12;
+            font-weight: bold;
+        }
+        
+        .chat-input-container {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            outline: none;
+        }
+        
+        .send-btn {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .send-btn:active {
+            transform: scale(0.9);
+        }
+        
+        .username-input {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .username-dialog {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            color: #333;
+            max-width: 300px;
+            width: 90%;
+        }
+        
+        .username-dialog h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .username-dialog input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 20px;
+            outline: none;
+        }
+        
+        .username-dialog input:focus {
+            border-color: #4ecdc4;
+        }
+        
+        .username-dialog button {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        
+        .commands-help {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 12px;
+        }
+        
+        .commands-help h3 {
+            margin-bottom: 10px;
+            color: #4ecdc4;
+        }
+        
+        .command-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 5px;
+        }
+        
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.6);
+            transform: scale(0);
+            animation: ripple 0.6s linear;
+            pointer-events: none;
+        }
+        
+        @keyframes ripple {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 15px;
+            }
+            
+            .quick-actions {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            
+            .action-btn {
+                padding: 15px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="username-input" id="usernameInput">
+        <div class="username-dialog">
+            <h2>🎮 加入遊戲</h2>
+            <input type="text" id="usernameField" placeholder="輸入你的暱稱" maxlength="20">
+            <button onclick="setUsername()">開始互動</button>
+        </div>
+    </div>
+
+    <div class="header">
+        <h1>🎯 彈射主播互動</h1>
+        <div class="status" id="connectionStatus">連接中...</div>
+    </div>
+
+    <div class="main-content">
+        <div class="game-preview">
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-number" id="totalScore">0</div>
+                    <div class="stat-label">總得分</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="myShots">0</div>
+                    <div class="stat-label">我的射擊</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="onlineUsers">1</div>
+                    <div class="stat-label">線上人數</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="commands-help">
+            <h3>💬 聊天指令</h3>
+            <div class="command-list">
+                <div>!shoot - 普通射擊</div>
+                <div>!power - 強力射擊</div>
+                <div>!multi - 多重射擊</div>
+                <div>!rainbow - 彩虹球</div>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <button class="action-btn" onclick="quickShoot('!shoot')" id="shootBtn">
+                🎯 普通射擊
+                <div class="cooldown" id="shootCooldown"></div>
+            </button>
+            <button class="action-btn power" onclick="quickShoot('!power')" id="powerBtn">
+                💥 強力射擊
+                <div class="cooldown" id="powerCooldown"></div>
+            </button>
+            <button class="action-btn multi" onclick="quickShoot('!multi')" id="multiBtn">
+                🔥 多重射擊
+                <div class="cooldown" id="multiCooldown"></div>
+            </button>
+            <button class="action-btn rainbow" onclick="quickShoot('!rainbow')" id="rainbowBtn">
+                🌈 彩虹球
+                <div class="cooldown" id="rainbowCooldown"></div>
+            </button>
+        </div>
+
+        <div class="chat-section">
+            <div class="chat-messages" id="chatMessages">
+                <div class="message">
+                    <span class="username">系統</span>: 歡迎來到彈射主播遊戲！輸入指令或點擊按鈕來互動
+                </div>
+            </div>
+            <div class="chat-input-container">
+                <input type="text" class="chat-input" id="messageInput" placeholder="輸入訊息或指令..." maxlength="100">
+                <button class="send-btn" onclick="sendMessage()">📤</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="viewer.js"></script>
+</body>
+</html>

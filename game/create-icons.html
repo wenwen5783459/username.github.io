@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>創建圖標</title>
+</head>
+<body>
+    <h2>創建 PWA 圖標</h2>
+    <p>請使用以下方法創建圖標：</p>
+    
+    <h3>方法一：線上工具</h3>
+    <ol>
+        <li>訪問 <a href="https://www.favicon-generator.org/" target="_blank">favicon-generator.org</a></li>
+        <li>上傳一張 512x512 的圖片</li>
+        <li>下載生成的圖標包</li>
+        <li>將 icon-192.png 和 icon-512.png 放到項目根目錄</li>
+    </ol>
+    
+    <h3>方法二：使用 Canvas 創建簡單圖標</h3>
+    <canvas id="icon192" width="192" height="192" style="border: 1px solid #ccc;"></canvas>
+    <canvas id="icon512" width="512" height="512" style="border: 1px solid #ccc;"></canvas>
+    
+    <br><br>
+    <button onclick="createIcons()">生成圖標</button>
+    <button onclick="downloadIcon(192)">下載 192x192</button>
+    <button onclick="downloadIcon(512)">下載 512x512</button>
+    
+    <script>
+        function createIcons() {
+            createIcon(192);
+            createIcon(512);
+        }
+        
+        function createIcon(size) {
+            const canvas = document.getElementById(`icon${size}`);
+            const ctx = canvas.getContext('2d');
+            
+            // 背景漸變
+            const gradient = ctx.createLinearGradient(0, 0, size, size);
+            gradient.addColorStop(0, '#667eea');
+            gradient.addColorStop(1, '#764ba2');
+            
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, size, size);
+            
+            // 圓角
+            ctx.globalCompositeOperation = 'destination-in';
+            ctx.beginPath();
+            ctx.roundRect(0, 0, size, size, size * 0.1);
+            ctx.fill();
+            
+            ctx.globalCompositeOperation = 'source-over';
+            
+            // 遊戲元素
+            const centerX = size / 2;
+            const centerY = size / 2;
+            const ballRadius = size * 0.08;
+            
+            // 主播角色
+            ctx.fillStyle = '#ff6b6b';
+            ctx.fillRect(centerX - size * 0.06, centerY - size * 0.02, size * 0.12, size * 0.16);
+            
+            // 頭部
+            ctx.fillStyle = '#fdbcb4';
+            ctx.beginPath();
+            ctx.arc(centerX, centerY - size * 0.08, size * 0.06, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 球
+            ctx.fillStyle = '#4ecdc4';
+            ctx.beginPath();
+            ctx.arc(centerX - size * 0.15, centerY + size * 0.05, ballRadius, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 文字
+            ctx.fillStyle = 'white';
+            ctx.font = `bold ${size * 0.08}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.fillText('🎯', centerX, centerY + size * 0.25);
+        }
+        
+        function downloadIcon(size) {
+            const canvas = document.getElementById(`icon${size}`);
+            const link = document.createElement('a');
+            link.download = `icon-${size}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+        
+        // 自動生成圖標
+        window.addEventListener('load', createIcons);
+    </script>
+</body>
+</html>

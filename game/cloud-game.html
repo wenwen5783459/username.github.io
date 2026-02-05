@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OBS 彈射主播互動遊戲 - 雲端版</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: transparent; /* OBS透明背景 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+        }
+        
+        #gameContainer {
+            background: rgba(255, 255, 255, 0.1); /* 半透明背景 */
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+        
+        #gameCanvas {
+            display: block;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            background: transparent;
+        }
+        
+        #instructions {
+            padding: 15px;
+            text-align: center;
+            background: rgba(248, 249, 250, 0.9);
+            border-top: 1px solid rgba(221, 221, 221, 0.5);
+        }
+        
+        .score {
+            font-size: 18px;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            margin-bottom: 10px;
+        }
+        
+        .controls {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+        }
+        
+        #connectionStatus {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .connected {
+            background: rgba(76, 175, 80, 0.8);
+            color: white;
+        }
+        
+        .disconnected {
+            background: rgba(244, 67, 54, 0.8);
+            color: white;
+        }
+        
+        .viewer-url {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 10px;
+            max-width: 200px;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <div id="connectionStatus" class="disconnected">連接中...</div>
+        <div class="viewer-url" id="viewerUrl">觀眾頁面: 載入中...</div>
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+        <div id="instructions">
+            <div class="score">得分: <span id="score">0</span> | 觀眾射擊: <span id="viewerShots">0</span> | 線上: <span id="onlineCount">0</span></div>
+            <div class="controls">觀眾可在網頁上輸入指令與主播互動！</div>
+        </div>
+    </div>
+    
+    <!-- Firebase SDK (可選) -->
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-database-compat.js"></script>
+    
+    <script src="firebase-config.js"></script>
+    <script src="cloud-game.js"></script>
+</body>
+</html>

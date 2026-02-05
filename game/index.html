@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>彈射主播互動遊戲 - 雲端版</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            min-height: 100vh;
+            margin: 0;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        
+        .status {
+            background: rgba(76, 175, 80, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .link-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        
+        .link-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .link-card h3 {
+            margin-bottom: 10px;
+            color: #4ecdc4;
+        }
+        
+        .link-card p {
+            margin-bottom: 15px;
+            opacity: 0.8;
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .instructions {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .instructions h3 {
+            color: #4ecdc4;
+            margin-bottom: 15px;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .url-display {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 14px;
+            word-break: break-all;
+            margin: 10px 0;
+        }
+        
+        .copy-btn {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .feature-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .feature-item .emoji {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 彈射主播互動遊戲</h1>
+        
+        <div class="status">
+            ✅ 雲端版本已就緒！觀眾可以直接輸入網址加入遊戲
+        </div>
+        
+        <div class="links">
+            <div class="link-card">
+                <h3>🎯 遊戲畫面</h3>
+                <p>用於OBS直播的遊戲畫面</p>
+                <a href="cloud-game.html" class="btn" target="_blank">打開遊戲</a>
+                <div class="url-display" id="gameUrl">載入中...</div>
+                <button class="copy-btn" onclick="copyUrl('gameUrl')">複製連結</button>
+            </div>
+            
+            <div class="link-card">
+                <h3>📱 觀眾互動</h3>
+                <p>觀眾使用的互動頁面</p>
+                <a href="cloud-viewer.html" class="btn" target="_blank">觀眾頁面</a>
+                <div class="url-display" id="viewerUrl">載入中...</div>
+                <button class="copy-btn" onclick="copyUrl('viewerUrl')">複製連結</button>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3>🚀 使用說明</h3>
+            <ol>
+                <li><strong>主播端</strong>：在OBS中添加「遊戲畫面」連結作為瀏覽器來源</li>
+                <li><strong>觀眾端</strong>：分享「觀眾頁面」連結給觀眾</li>
+                <li><strong>OBS設定</strong>：寬度800，高度600，勾選相關選項</li>
+                <li><strong>觀眾互動</strong>：觀眾輸入暱稱後可以點擊按鈕或輸入指令</li>
+            </ol>
+        </div>
+        
+        <div class="instructions">
+            <h3>✨ 功能特色</h3>
+            <div class="feature-list">
+                <div class="feature-item">
+                    <div class="emoji">🌐</div>
+                    <div>線上互動</div>
+                </div>
+                <div class="feature-item">
+                    <div class="emoji">📱</div>
+                    <div>手機友好</div>
+                </div>
+                <div class="feature-item">
+                    <div class="emoji">💬</div>
+                    <div>即時聊天</div>
+                </div>
+                <div class="feature-item">
+                    <div class="emoji">🎯</div>
+                    <div>多種射擊</div>
+                </div>
+                <div class="feature-item">
+                    <div class="emoji">⏱️</div>
+                    <div>冷卻系統</div>
+                </div>
+                <div class="feature-item">
+                    <div class="emoji">📊</div>
+                    <div>即時統計</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3>🎮 觀眾指令</h3>
+            <div class="feature-list">
+                <div class="feature-item">
+                    <div class="emoji">🎯</div>
+                    <div>!shoot<br><small>普通射擊 (2秒)</small></div>
+                </div>
+                <div class="feature-item">
+                    <div class="emoji">💥</div>
+                    <div>!power<br><small>強力射擊 (5秒)</small></div>
+                </div>
+                <div class="feature-item">
+                    <div class="emoji">🔥</div>
+                    <div>!multi<br><small>多重射擊 (8秒)</small></div>
+                </div>
+                <div class="feature-item">
+                    <div class="emoji">🌈</div>
+                    <div>!rainbow<br><small>彩虹球 (10秒)</small></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3>📤 部署說明</h3>
+            <p>要讓觀眾能夠通過網址訪問，你需要將這些文件部署到網路服務器：</p>
+            <ul>
+                <li><strong>GitHub Pages</strong>：免費，適合個人使用</li>
+                <li><strong>Netlify</strong>：免費，拖拽即可部署</li>
+                <li><strong>Vercel</strong>：免費，支援自動部署</li>
+            </ul>
+            <p>詳細部署說明請查看 <a href="deploy.md" style="color: #4ecdc4;">deploy.md</a> 文件</p>
+        </div>
+    </div>
+    
+    <script>
+        // 顯示當前網址
+        function updateUrls() {
+            const baseUrl = window.location.href.replace('index.html', '');
+            const gameUrl = baseUrl + 'cloud-game.html';
+            const viewerUrl = baseUrl + 'cloud-viewer.html';
+            
+            document.getElementById('gameUrl').textContent = gameUrl;
+            document.getElementById('viewerUrl').textContent = viewerUrl;
+        }
+        
+        function copyUrl(elementId) {
+            const element = document.getElementById(elementId);
+            const url = element.textContent;
+            
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(url).then(() => {
+                    showToast('連結已複製到剪貼板');
+                });
+            } else {
+                // 備用方法
+                const textArea = document.createElement('textarea');
+                textArea.value = url;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showToast('連結已複製到剪貼板');
+            }
+        }
+        
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: rgba(0, 0, 0, 0.8);
+                color: white;
+                padding: 10px 20px;
+                border-radius: 20px;
+                z-index: 10000;
+                font-size: 14px;
+            `;
+            toast.textContent = message;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 2000);
+        }
+        
+        // 頁面載入時更新網址
+        window.addEventListener('load', updateUrls);
+    </script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>本地服務器 - 彈射主播遊戲</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            min-height: 100vh;
+            margin: 0;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .status {
+            background: rgba(76, 175, 80, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .link-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        
+        .link-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .link-card h3 {
+            margin-bottom: 10px;
+            color: #4ecdc4;
+        }
+        
+        .link-card p {
+            margin-bottom: 15px;
+            opacity: 0.8;
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .stats {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .stats h3 {
+            margin-bottom: 15px;
+            color: #4ecdc4;
+        }
+        
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4ecdc4;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        
+        .instructions {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+        }
+        
+        .instructions h3 {
+            color: #4ecdc4;
+            margin-bottom: 15px;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 彈射主播遊戲 - 本地服務器</h1>
+        
+        <div class="status">
+            ✅ 本地服務器已啟動！無需安裝Node.js
+        </div>
+        
+        <div class="links">
+            <div class="link-card">
+                <h3>🎯 遊戲畫面</h3>
+                <p>用於OBS直播的遊戲畫面</p>
+                <a href="index.html" class="btn" target="_blank">打開遊戲</a>
+            </div>
+            
+            <div class="link-card">
+                <h3>📱 觀眾互動</h3>
+                <p>觀眾使用的互動頁面</p>
+                <a href="viewer.html" class="btn" target="_blank">觀眾頁面</a>
+            </div>
+        </div>
+        
+        <div class="stats">
+            <h3>📊 即時統計</h3>
+            <div class="stat-grid">
+                <div class="stat-item">
+                    <div class="stat-number" id="totalScore">0</div>
+                    <div class="stat-label">總得分</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="totalShots">0</div>
+                    <div class="stat-label">總射擊數</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="onlineUsers">0</div>
+                    <div class="stat-label">線上觀眾</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="totalMessages">0</div>
+                    <div class="stat-label">聊天訊息</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3>🚀 使用說明</h3>
+            <ol>
+                <li><strong>主播端</strong>：點擊「打開遊戲」，將此頁面添加到OBS作為瀏覽器來源</li>
+                <li><strong>觀眾端</strong>：點擊「觀眾頁面」，輸入暱稱開始互動</li>
+                <li><strong>OBS設定</strong>：寬度800，高度600，勾選「關閉來源時關閉瀏覽器」</li>
+                <li><strong>分享連結</strong>：將觀眾頁面連結分享給觀眾</li>
+            </ol>
+        </div>
+    </div>
+    
+    <script>
+        // 模擬統計數據更新
+        function updateStats() {
+            const stats = JSON.parse(localStorage.getItem('gameStats') || '{"totalScore":0,"totalShots":0,"onlineUsers":0,"totalMessages":0}');
+            
+            document.getElementById('totalScore').textContent = stats.totalScore || 0;
+            document.getElementById('totalShots').textContent = stats.totalShots || 0;
+            document.getElementById('onlineUsers').textContent = stats.onlineUsers || 0;
+            document.getElementById('totalMessages').textContent = stats.totalMessages || 0;
+        }
+        
+        // 定期更新統計
+        updateStats();
+        setInterval(updateStats, 1000);
+        
+        // 監聽存儲變化
+        window.addEventListener('storage', updateStats);
+    </script>
+</body>
+</html>
